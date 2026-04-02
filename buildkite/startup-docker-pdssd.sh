@@ -88,6 +88,7 @@ EOF
 cat > /etc/buildkite-agent/hooks/pre-checkout <<'EOF'
 #!/bin/bash
 NOW=$(date +%s%3N)
+echo "JOB_START_TIME: ${NOW}"
 buildkite-agent env set "JOB_START_TIME=$NOW"
 EOF
 
@@ -99,6 +100,8 @@ START_TIME=$(buildkite-agent env get JOB_START_TIME)
 START_TIME=${START_TIME:-0}
 DIFF=$((CHECKOUT_END_TIME - START_TIME))
 CHECKOUT_DURATION_S=$(printf "%d.%03d" $((DIFF / 1000)) $((DIFF % 1000)))
+echo "CHECKOUT_END_TIME: ${CHECKOUT_END_TIME}"
+echo "CHECKOUT_DURATION_S: ${CHECKOUT_DURATION_S}"
 buildkite-agent env set "CHECKOUT_END_TIME=${CHECKOUT_END_TIME}"
 buildkite-agent env set "CHECKOUT_DURATION_S=${CHECKOUT_DURATION_S}"
 EOF
@@ -111,6 +114,7 @@ CHECKOUT_END=$(buildkite-agent env get CHECKOUT_END_TIME)
 CHECKOUT_END=${CHECKOUT_END:-0}
 DIFF=$((PREP_END_TIME - CHECKOUT_END))
 PREP_DURATION_S=$(printf "%d.%03d" $((DIFF / 1000)) $((DIFF % 1000)))
+echo "PREP_DURATION_S: ${PREP_DURATION_S}"
 buildkite-agent env set "PREP_DURATION_S=${PREP_DURATION_S}"
 EOF
 

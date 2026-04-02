@@ -56,6 +56,7 @@ wmic pagefile list /format:list
 Write-Host "Creating Buildkite agent duration hooks (pre-checkout, post-checkout, pre-command)..."
 $buildkite_precheckout_hook = @'
 $NOW = [long]([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds())
+Write-Host "JOB_START_TIME: $NOW"
 buildkite-agent env set "JOB_START_TIME=$NOW"
 '@
 [System.IO.File]::WriteAllLines("c:\buildkite\hooks\pre-checkout.ps1", $buildkite_precheckout_hook)
@@ -66,6 +67,8 @@ $START_TIME_STR = buildkite-agent env get JOB_START_TIME
 if ([string]::IsNullOrWhiteSpace($START_TIME_STR)) { $START_TIME = 0 } else { $START_TIME = [long]($START_TIME_STR.Trim()) }
 $DIFF = $CHECKOUT_END_TIME - $START_TIME
 $CHECKOUT_DURATION_S = [math]::Round($DIFF / 1000.0, 3).ToString([cultureinfo]::InvariantCulture)
+Write-Host "CHECKOUT_END_TIME: $CHECKOUT_END_TIME"
+Write-Host "CHECKOUT_DURATION_S: $CHECKOUT_DURATION_S"
 buildkite-agent env set "CHECKOUT_END_TIME=$CHECKOUT_END_TIME"
 buildkite-agent env set "CHECKOUT_DURATION_S=$CHECKOUT_DURATION_S"
 '@
@@ -77,6 +80,7 @@ $START_TIME_STR = buildkite-agent env get CHECKOUT_END_TIME
 if ([string]::IsNullOrWhiteSpace($START_TIME_STR)) { $START_TIME = 0 } else { $START_TIME = [long]($START_TIME_STR.Trim()) }
 $DIFF = $PREP_END_TIME - $START_TIME
 $PREP_DURATION_S = [math]::Round($DIFF / 1000.0, 3).ToString([cultureinfo]::InvariantCulture)
+Write-Host "PREP_DURATION_S: $PREP_DURATION_S"
 buildkite-agent env set "PREP_DURATION_S=$PREP_DURATION_S"
 '@
 [System.IO.File]::WriteAllLines("c:\buildkite\hooks\pre-command.ps1", $buildkite_precommand_hook)
